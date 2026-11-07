@@ -33,7 +33,7 @@ const HTTPS = (props: React.JSX.IntrinsicElements['svg']) => {
           fontSize={20}
           fontStyle="normal"
           fontWeight="bold"
-          fontFamily="Geist Mono"
+          fontFamily="Obel Mono"
           dominantBaseline="mathematical"
           alignmentBaseline="mathematical"
           stroke="rgb(249, 250, 251)"
@@ -48,7 +48,7 @@ const HTTPS = (props: React.JSX.IntrinsicElements['svg']) => {
           fontSize={20}
           fontStyle="normal"
           fontWeight="bold"
-          fontFamily="Geist Mono"
+          fontFamily="Obel Mono"
           dominantBaseline="mathematical"
           alignmentBaseline="mathematical"
           fill="#1d1d1d"

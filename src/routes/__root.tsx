@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { CatchBoundary, createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 
+import obelMonoUrl from '@/assets/fonts/obel-mono/ObelMono-VF.woff2?url';
 import { SVGFilters } from '@/components/assets/svg-filters';
 import { CustomErrorComponent } from '@/components/layouts/error';
 import { Navbar } from '@/components/layouts/navbar';
@@ -92,7 +93,7 @@ export const Route = createRootRoute({
       },
       {
         rel: 'preload',
-        href: 'https://fonts.gstatic.com/s/geistmono/v1/or3nQ6H-1_WfwkMZI_qYFrcdmhHkjko.woff2',
+        href: obelMonoUrl,
         as: 'font',
         type: 'font/woff2',
         crossOrigin: 'anonymous',
