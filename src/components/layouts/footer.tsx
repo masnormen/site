@@ -83,7 +83,7 @@ export function Footer() {
         aria-hidden="true"
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-xbg/0 to-xbg/90 [mask-image:linear-gradient(to_top,black_40%,transparent)] backdrop-blur-[6px] reduced-transparency:to-xbg reduced-transparency:backdrop-blur-none" />
-      <div className="@container relative mx-auto flex w-[calc(100dvw-64px)] max-w-ixl flex-col items-center pt-12 pb-32 sm:w-[80dvw] md:h-[532px] md:pt-24 md:pb-0">
+      <div className="@container relative mx-auto flex w-[calc(100%-64px)] max-w-ixl flex-col items-center pt-12 pb-32 sm:w-4/5 md:h-[532px] md:pt-24 md:pb-0">
         <nav className="flex w-full flex-col gap-12 md:grid md:grid-cols-[1fr_1fr_0.55fr] md:gap-6">
           <FooterSection title="Navigate">
             {FOOTER_CONTENT.navigate.map((item) => (

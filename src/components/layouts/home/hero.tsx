@@ -8,7 +8,7 @@ export function Hero({ children, className }: { children?: React.ReactNode; clas
   return (
     <header
       className={cn(
-        '@container relative isolate mx-auto flex h-[584px] w-[calc(100dvw-32px)] max-w-oxl flex-col items-center justify-center border-x-1 border-b-1 border-dashed border-xline px-5 sm:w-[80dvw]',
+        '@container relative isolate mx-auto flex h-[584px] w-[calc(100%-32px)] max-w-oxl flex-col items-center justify-center border-x-1 border-b-1 border-dashed border-xline px-5 sm:w-4/5',
         className,
       )}
     >
