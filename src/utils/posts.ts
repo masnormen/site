@@ -1,4 +1,6 @@
-import type { Heading } from '@/types/post';
+import { fromMarkdown } from 'mdast-util-from-markdown';
+
+import type { Heading, InlineNode } from '@/types/post';
 
 export const HEADING_REGEX = /^#+\s+/;
 
@@ -15,11 +17,29 @@ export const normalizeTitle = (title: string): string => {
 
 export const postTransitionName = (slug: string, part: string) => normalizeTitle(`post-${slug}-${part}`);
 
-export const getHeading = (line: string): Heading => ({
-  id: normalizeTitle(line),
-  text: line.replace(HEADING_REGEX, ''),
-  level: line.split(/\s/).shift()?.length ?? 1,
-});
+type MarkdownNode = Omit<InlineNode, 'offset' | 'children'> & {
+  position?: { start: { offset?: number } };
+  children?: MarkdownNode[];
+};
+
+const toInlineNodes = (nodes: MarkdownNode[]): InlineNode[] =>
+  nodes.map(({ type, value, position, children }) => ({
+    type,
+    offset: position?.start.offset,
+    value,
+    children: children && toInlineNodes(children),
+  }));
+
+export const getHeading = (line: string): Heading => {
+  const text = line.replace(HEADING_REGEX, '');
+  const [paragraph] = fromMarkdown(text).children;
+  return {
+    id: normalizeTitle(line),
+    text,
+    nodes: toInlineNodes(paragraph?.type === 'paragraph' ? paragraph.children : [{ type: 'text', value: text }]),
+    level: line.split(/\s/).shift()?.length ?? 1,
+  };
+};
 
 export const getHeadings = (content: string) => {
   return content

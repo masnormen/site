@@ -7,9 +7,17 @@ export type Post = PostFrontMatter & {
   toc: Heading[];
 };
 
+export type InlineNode = {
+  type: string;
+  offset?: number;
+  value?: string;
+  children?: InlineNode[];
+};
+
 export type Heading = {
   id: string;
   text: string;
+  nodes: InlineNode[];
   level: number;
 };
 

@@ -1,13 +1,26 @@
-import type { CSSProperties } from 'react';
-
 import { Link } from '@tanstack/react-router';
 import { Fragment } from 'react/jsx-runtime';
 
-import type { Post } from '@/types/post';
+import type { InlineNode, Post } from '@/types/post';
 
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { Route } from '@/routes/$contentType.$slug';
 import { cn } from '@/utils/cn';
+
+function InlineMarkdown({ nodes }: { nodes: InlineNode[] }) {
+  return nodes.map((node) => {
+    const inner = node.children ? <InlineMarkdown nodes={node.children} /> : node.value;
+    if (node.type === 'strong') return <strong key={node.offset}>{inner}</strong>;
+    if (node.type === 'emphasis') return <em key={node.offset}>{inner}</em>;
+    if (node.type === 'inlineCode')
+      return (
+        <code key={node.offset} className="font-mono">
+          {inner}
+        </code>
+      );
+    return <Fragment key={node.offset}>{inner}</Fragment>;
+  });
+}
 
 export function TableOfContents({
   post,
@@ -37,11 +50,9 @@ export function TableOfContents({
           {post.toc.map((toc) => (
             <Fragment key={toc.id}>
               <span
-                style={
-                  {
-                    '--indent': `${(toc.level - 1) * 1.25}ch`,
-                  } as CSSProperties
-                }
+                style={{
+                  '--indent': `${(toc.level - 1) * 1.25}ch`,
+                }}
                 className={cn(
                   '-mb-1 inline-flex flex-row gap-2 text-xpink not-last-of-type:mb-1.5',
                   'pl-[var(--indent)]',
@@ -60,7 +71,7 @@ export function TableOfContents({
                     preload={false}
                     className="link text-sm break-words"
                   >
-                    {toc.text}
+                    <InlineMarkdown nodes={toc.nodes} />
                   </Link>
                 </div>
               </span>

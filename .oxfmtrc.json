@@ -36,5 +36,11 @@
     "functions": ["clsx", "cn"],
     "preserveWhitespace": true
   },
+  "overrides": [
+    {
+      "files": ["src/contents/**/*.md", "src/contents/**/*.mdx"],
+      "options": { "embeddedLanguageFormatting": "off" }
+    }
+  ],
   "ignorePatterns": ["**/*.gen.ts", "node_modules", "cypress", "dist", ".next", ".output", "build"]
 }
