@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Footer } from '@/components/layouts/footer';
 import { About } from '@/components/layouts/home/about';
 import { Contact } from '@/components/layouts/home/contact';
+import { Experience } from '@/components/layouts/home/experience';
 import { FeaturedPosts } from '@/components/layouts/home/featured-posts';
 import { FeaturedProjects } from '@/components/layouts/home/featured-projects';
 import { Hero } from '@/components/layouts/home/hero';
@@ -32,6 +33,7 @@ function Home() {
       <FeaturedPosts />
       <FeaturedProjects />
       <About />
+      <Experience />
       <Contact />
       <Footer />
     </>
