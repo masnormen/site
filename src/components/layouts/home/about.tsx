@@ -10,7 +10,7 @@ export function About() {
       id="about"
       title={
         <>
-          Behind the <span className="text-xblue">Code</span>
+          <span className="text-xblue">Hooman</span> Here
         </>
       }
       icon={
