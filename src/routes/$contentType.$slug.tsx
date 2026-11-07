@@ -2,6 +2,7 @@ import Comments from '@giscus/react';
 import { ClientOnly, createFileRoute, notFound } from '@tanstack/react-router';
 import { useRef } from 'react';
 
+import { CrossShape } from '@/components/assets/shapes/ornaments';
 import { Footer } from '@/components/layouts/footer';
 import { Contact } from '@/components/layouts/home/contact';
 import { PageKawung } from '@/components/layouts/page-kawung';
@@ -83,8 +84,22 @@ function Post() {
       <PageKawung />
       <PostHeader />
       <PostBody />
-      {/* Comments */}
-      <Section ref={commentRef} className="py-8 md:py-16">
+      <Section
+        ref={commentRef}
+        className="py-8 md:py-16"
+        title={
+          <>
+            Say <span className="text-xblue">Something</span>
+          </>
+        }
+        icon={
+          <CrossShape
+            className="h-[70%] w-[70%] translate-x-[10%] translate-y-[20%] rotate-[25deg] text-xcyan transition-transform hover:scale-120 hover:rotate-[-40deg]"
+            aria-hidden="true"
+          />
+        }
+        description="I read every comment. Sign in with GitHub to post."
+      >
         <ClientOnly>
           {hasScrolled && (
             <Comments
