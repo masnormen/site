@@ -32,6 +32,10 @@
   }
 }
 
+pre.shiki {
+  --twoslash-popup-bg: color-mix(in srgb, var(--code-bg, #f8f8f8) 90%, white);
+}
+
 .markdown-body > pre.shiki {
   overflow: visible;
 }
@@ -114,6 +118,35 @@ pre.shiki > code {
   width: 6px;
   height: 6px;
   pointer-events: none;
+}
+
+.twoslash .twoslash-popup-container > .twoslash-popup-docs {
+  white-space: normal;
+}
+
+.twoslash .twoslash-popup-docs p {
+  margin: 0;
+}
+
+.twoslash .twoslash-popup-docs p + p {
+  margin-top: 0.5em;
+}
+
+.twoslash .twoslash-popup-docs a {
+  color: inherit;
+}
+
+.twoslash .twoslash-popup-code pre.shiki {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  overflow: visible;
+  font-size: inherit;
+  background-color: transparent !important;
+}
+
+.twoslash .twoslash-popup-code pre.shiki .line {
+  padding: 0;
 }
 
 .twoslash .twoslash-popup-code,

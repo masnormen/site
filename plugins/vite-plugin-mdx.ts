@@ -1,3 +1,4 @@
+import type { RendererRichOptions } from '@shikijs/twoslash';
 import type { ShikiTransformer } from 'shiki';
 import type { Plugin } from 'vite';
 
@@ -6,12 +7,31 @@ import { transformerColorizedBrackets } from '@shikijs/colorized-brackets';
 import rehypeShiki from '@shikijs/rehype';
 import { transformerMetaHighlight, transformerMetaWordHighlight, transformerNotationDiff } from '@shikijs/transformers';
 import { createTransformerFactory, rendererRich } from '@shikijs/twoslash';
+import { fromMarkdown } from 'mdast-util-from-markdown';
+import { gfmFromMarkdown } from 'mdast-util-gfm';
+import { toHast } from 'mdast-util-to-hast';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import { createTwoslasher } from 'twoslash';
 import ts from 'typescript-6';
+
+type ElementContent = ReturnType<NonNullable<RendererRichOptions['renderMarkdown']>>[number];
+
+const renderMarkdown = (markdown: string) => {
+  const mdast = fromMarkdown(markdown.replace(/\{@link ([^}]*)\}/g, '$1'), { mdastExtensions: [gfmFromMarkdown()] });
+  const hast = toHast(mdast);
+  return (hast.type === 'root' ? hast.children : [hast]).filter(
+    (node): node is ElementContent => node.type === 'element' || node.type === 'text' || node.type === 'comment',
+  );
+};
+
+const renderMarkdownInline = (markdown: string, context: string) => {
+  const nodes = renderMarkdown(context === 'tag:param' ? markdown.replace(/^([\w$-]+)/, '`$1` ') : markdown);
+  const [first] = nodes;
+  return nodes.length === 1 && first?.type === 'element' && first.tagName === 'p' ? first.children : nodes;
+};
 
 function parseMetaProps(meta: string) {
   if (!meta) return null;
@@ -34,6 +54,7 @@ const transformCodeblockTitle = (): ShikiTransformer => {
         tagName: 'div',
         properties: {
           'data-codeblock-title': '',
+          style: this.pre.properties.style,
         },
         children: [{ type: 'text', value: title }],
       };
@@ -45,6 +66,15 @@ const transformCodeblockTitle = (): ShikiTransformer => {
   };
 };
 
+const transformCodeBackgroundVar = (): ShikiTransformer => ({
+  name: '@custom/transformers:code-bg-var',
+  pre(node) {
+    const style = String(node.properties.style ?? '');
+    const bg = style.match(/background-color:\s*([^;]+)/)?.[1];
+    if (bg) node.properties.style = `${style};--code-bg:${bg}`;
+  },
+});
+
 export function mdx(): Plugin {
   const { transform, ...plugin } = mdxRollup({
     remarkPlugins: [remarkFrontmatter, remarkGfm],
@@ -54,7 +84,7 @@ export function mdx(): Plugin {
         {
           defaultLanguage: 'plaintext',
           inline: 'tailing-curly-colon',
-          theme: 'vitesse-dark',
+          theme: 'ayu-mirage',
           transformers: [
             createTransformerFactory(
               createTwoslasher({
@@ -63,7 +93,7 @@ export function mdx(): Plugin {
                 tsLibDirectory: path.dirname(fileURLToPath(import.meta.resolve('typescript-6'))),
                 compilerOptions: { moduleResolution: ts.ModuleResolutionKind.Bundler },
               }),
-              rendererRich(),
+              rendererRich({ renderMarkdown, renderMarkdownInline }),
             )({
               twoslashOptions: {
                 handbookOptions: {
@@ -72,6 +102,7 @@ export function mdx(): Plugin {
               },
             }),
             transformerColorizedBrackets(),
+            transformCodeBackgroundVar(),
             transformCodeblockTitle(),
             transformerMetaHighlight(),
             transformerMetaWordHighlight(),
