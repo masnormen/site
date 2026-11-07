@@ -16,7 +16,7 @@ export function Thumbnail({ isHover, className, ...rest }: ThumbnailProps) {
     >
       <div className="absolute top-[5%] left-[3%] flex h-full w-1/2 items-center justify-center">
         <img
-          width="70%"
+          width="86%"
           height="auto"
           src={Gopher}
           className={isHover ? 'mb-[28%] ml-[32%] -rotate-30' : 'mb-[24%] ml-[24%]'}
@@ -26,16 +26,16 @@ export function Thumbnail({ isHover, className, ...rest }: ThumbnailProps) {
       </div>
       <div className="absolute top-[5%] left-[3%] flex h-full w-1/2 items-center justify-center">
         <img
-          width="70%"
+          width="86%"
           height="auto"
           src={TSCry}
-          className={cn(isHover && '-mb-4 -ml-2 rotate-30')}
+          className={cn(isHover && '-mb-[8cqw] -ml-[4cqw] rotate-30')}
           loading="lazy"
           alt=""
         />
       </div>
 
-      <div className="absolute right-[3%] flex h-full w-1/2 items-center justify-center font-mono text-[6cqw] font-bold">
+      <div className="absolute right-[1%] flex h-full w-[46%] items-center justify-center font-mono text-[7.5cqw] font-bold">
         <pre>
           <code>
             {!isHover

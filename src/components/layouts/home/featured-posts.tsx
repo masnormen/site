@@ -45,8 +45,8 @@ export function FeaturedPosts() {
       //   </Button>
       // }
     >
-      <PostList posts={posts}>
-        <aside>
+      <PostList posts={posts} featured>
+        <aside className="contents">
           <SlimArrow className="flip absolute top-[-75px] right-[155px] hidden rotate-[60deg] text-xarrow select-none xl:block" />
           <span className="absolute top-[-95px] right-[80px] hidden -rotate-6 text-center text-xs whitespace-nowrap text-xghoststroke/50 italic select-none xl:block">
             psshh. try hovering

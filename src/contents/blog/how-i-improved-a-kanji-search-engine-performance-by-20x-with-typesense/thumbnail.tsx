@@ -19,14 +19,14 @@ export function Thumbnail({ isHover, className, ...rest }: ThumbnailProps) {
       }}
       {...rest}
     >
-      <div className="text-[9cqw] font-bold text-[#4a3003] drop-shadow-lg">
+      <div className="text-[13cqw] font-bold text-[#4a3003] drop-shadow-lg">
         <div className="[text-shadow:5px_5px_60px_#DD8F09]">
-          ジヨ<span className="ml-3 text-[6cqw]">ziyo</span>
+          ジヨ<span className="ml-[6cqw] text-[8cqw]">ziyo</span>
         </div>
       </div>
 
-      <div className="relative mt-[5%] flex h-fit w-8/10 flex-col overflow-visible rounded-md bg-white text-black shadow-md outline outline-[#fce2b5]">
-        <div className="flex items-center rounded-b-md border-[#fce2b5] px-3">
+      <div className="relative mt-[5%] flex h-fit w-[92%] flex-col overflow-visible rounded-[3cqw] bg-white text-black shadow-md outline outline-[#fce2b5]">
+        <div className="flex items-center rounded-b-[3cqw] border-[#fce2b5] px-[6cqw]">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width={24}
@@ -37,14 +37,14 @@ export function Thumbnail({ isHover, className, ...rest }: ThumbnailProps) {
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="mr-2 h-4 w-4 shrink-0 opacity-50"
+            className="mr-[4cqw] size-[10cqw] shrink-0 opacity-50"
           >
             <circle cx={11} cy={11} r={8} />
             <path d="m21 21-4.3-4.3" />
           </svg>
-          <div className="flex h-11 w-full rounded-md bg-transparent py-3 outline-none">
+          <div className="flex h-[27cqw] w-full bg-transparent py-[6cqw] outline-none">
             <img
-              className={cn('my-auto h-[2cqh]', isHover && 'hue-rotate-90')}
+              className={cn('my-auto h-[8.5cqw]', isHover && 'hue-rotate-90')}
               src={TypesenseLogo}
               loading="lazy"
               alt=""
@@ -52,7 +52,7 @@ export function Thumbnail({ isHover, className, ...rest }: ThumbnailProps) {
           </div>
         </div>
 
-        <div className="top-[45px] z-10 max-h-[400px] w-full overflow-x-hidden overflow-y-auto rounded-b-md bg-white shadow-lg outline outline-[#fce2b5] transition-all">
+        <div className="top-[45px] z-10 max-h-[400px] w-full overflow-x-hidden overflow-y-auto rounded-b-[3cqw] bg-white shadow-lg outline outline-[#fce2b5] transition-all">
           <div>
             <div
               className={cn(
@@ -61,37 +61,39 @@ export function Thumbnail({ isHover, className, ...rest }: ThumbnailProps) {
               )}
             >
               <div className="flex h-full w-full flex-row items-start gap-[3cqw] px-[3cqw] py-[4.5cqw]">
-                <div className="text-[6cqw] text-[#513400]" lang="ja">
+                <div className="text-[9cqw] text-[#513400]" lang="ja">
                   速
                 </div>
-                <div className="flex flex-col gap-[1.5cqw] pt-0.5">
-                  <div className="flex flex-row flex-nowrap gap-2">
+                <div className="flex flex-col gap-[1.5cqw] pt-[1cqw]">
+                  <div className="flex flex-row flex-nowrap gap-[4cqw]">
                     <span
-                      className="inline-block rounded-full bg-rose-100 px-[1.5cqw] py-[1.5cqw] text-[3cqw] font-bold whitespace-nowrap text-gray-900 shadow-sm transition"
+                      className="inline-block rounded-full bg-rose-100 px-[2cqw] py-[2cqw] text-[4.2cqw] font-bold whitespace-nowrap text-gray-900 shadow-sm transition"
                       lang="ja"
                     >
                       ソク
                     </span>
                     <span
-                      className="inline-block rounded-full bg-[#fce2b5] px-[1.5cqw] py-[1.5cqw] text-[3cqw] font-bold whitespace-nowrap text-gray-900 shadow-sm transition"
+                      className="inline-block rounded-full bg-[#fce2b5] px-[2cqw] py-[2cqw] text-[4.2cqw] font-bold whitespace-nowrap text-gray-900 shadow-sm transition"
                       lang="ja"
                     >
                       はや.い
                     </span>
                     <span
-                      className="inline-block rounded-full bg-purple-100 px-[1.5cqw] py-[1.5cqw] text-[3cqw] font-medium whitespace-nowrap text-gray-900 shadow-sm transition"
+                      className="inline-block rounded-full bg-purple-100 px-[2cqw] py-[2cqw] text-[4.2cqw] font-medium whitespace-nowrap text-gray-900 shadow-sm transition"
                       lang="zh"
                     >
                       sù
                     </span>
                     <span
-                      className="inline-block rounded-full bg-blue-100 px-[1.5cqw] py-[1.5cqw] text-[3cqw] font-medium whitespace-nowrap text-gray-900 shadow-sm transition"
+                      className="inline-block rounded-full bg-blue-100 px-[2cqw] py-[2cqw] text-[4.2cqw] font-medium whitespace-nowrap text-gray-900 shadow-sm transition"
                       lang="ko"
                     >
                       속
                     </span>
                   </div>
-                  <div className="flex flex-row flex-wrap gap-2 text-[3cqw] font-bold text-amber-900">quick, fast</div>
+                  <div className="flex flex-row flex-wrap gap-2 text-[4.2cqw] font-bold text-amber-900">
+                    quick, fast
+                  </div>
                 </div>
               </div>
             </div>

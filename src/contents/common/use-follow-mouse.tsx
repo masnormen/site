@@ -1,6 +1,8 @@
 import { useHover } from '@uidotdev/usehooks';
 import { useEffect, useRef } from 'react';
 
+const MAX_SHIFT = 0.065;
+
 export function useFollowMouse<TRef extends HTMLElement = HTMLDivElement>({
   onlyThumbnailHover = false,
 }: {
@@ -20,15 +22,22 @@ export function useFollowMouse<TRef extends HTMLElement = HTMLDivElement>({
     }
 
     const handleMouseMove = (event: MouseEvent) => {
-      if (refObj.current) {
-        const x = event.pageX;
-        const xFromCenter = x - window.innerWidth / 2;
-        refObj.current.style.setProperty('--mouse-x', `${(xFromCenter ?? 0) * 0.02}px`);
+      const node = refObj.current;
+      if (!node) return;
 
-        const y = event.pageY;
-        const yFromCenter = y - window.innerWidth / 2;
-        refObj.current.style.setProperty('--mouse-y', `${(yFromCenter ?? 0) * 0.02}px`);
-      }
+      const rect = node.getBoundingClientRect();
+      const reach = rect.width * MAX_SHIFT;
+      const offset = (pointer: number, center: number, half: number) =>
+        Math.max(-1, Math.min(1, (pointer - center) / half)) * reach;
+
+      node.style.setProperty(
+        '--mouse-x',
+        `${offset(event.clientX, rect.left + rect.width / 2, window.innerWidth / 2)}px`,
+      );
+      node.style.setProperty(
+        '--mouse-y',
+        `${offset(event.clientY, rect.top + rect.height / 2, window.innerHeight / 2)}px`,
+      );
     };
     document.addEventListener('mousemove', handleMouseMove);
 

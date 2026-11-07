@@ -322,12 +322,12 @@ export function Thumbnail({ isHover, className, ...rest }: ThumbnailProps) {
   return (
     <div
       className={cn(
-        'filter-noisy relative flex h-full w-full flex-col items-center justify-center bg-[#f9e1f7]',
+        'filter-noisy @container relative flex h-full w-full flex-col items-center justify-center bg-[#f9e1f7]',
         className,
       )}
       {...rest}
     >
-      <div className="absolute top-[20%] left-1/2 h-[55%] w-min -translate-x-1/2">
+      <div className="absolute top-[6%] left-1/2 h-[68%] w-min -translate-x-1/2">
         <SSH
           className={cn('animate-bounce font-mono font-bold', isHover && 'text-[8cqw]')}
           text={isHover ? '🤓☝️' : 'SSH'}
@@ -335,7 +335,7 @@ export function Thumbnail({ isHover, className, ...rest }: ThumbnailProps) {
       </div>
       <div
         className={cn(
-          'absolute top-[35%] left-1/2 h-[50%] w-min -translate-x-1/2',
+          'absolute top-[42%] left-1/2 h-[50%] w-min -translate-x-1/2',
           isHover && 'animate-wiggle-in-place',
         )}
       >

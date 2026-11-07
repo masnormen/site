@@ -18,7 +18,7 @@ export function Thumbnail({ isHover, className, ...rest }: ThumbnailProps) {
       }}
       {...rest}
     >
-      <div className="mt-[2%] ml-[5%] font-mono text-[6cqw] font-bold text-[#4a3003] drop-shadow-lg">
+      <div className="mt-[2%] ml-[5%] font-mono text-[5.5cqw] font-bold text-[#4a3003] drop-shadow-lg">
         <pre>
           <code className="flex flex-col [&_.line]:inline-block">
             <span className="line">

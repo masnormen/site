@@ -6,6 +6,7 @@ import type { ThumbnailProps } from '@/types/post';
 import { Chip } from '@/components/posts/chip';
 import { ThumbnailDisplay } from '@/components/posts/thumbnail-display';
 import { useThumbTransition } from '@/hooks/use-thumb-transition';
+import { cn } from '@/utils/cn';
 
 export interface BlogCardProps {
   Thumbnail: React.FC<ThumbnailProps> | string | null;
@@ -16,6 +17,7 @@ export interface BlogCardProps {
   slug: string;
   className?: string;
   nth?: number;
+  variant?: 'card' | 'tile' | 'lead';
 }
 
 export function BlogCard({
@@ -25,10 +27,38 @@ export function BlogCard({
   date,
   tags = [],
   slug,
-  ...rest
-}: Omit<BlogCardProps, 'nth' | 'className'>) {
-  const [ref, isHover] = useHover<HTMLDivElement>();
+  className,
+  nth = 0,
+  variant = 'card',
+}: BlogCardProps) {
+  const [ref, isHover] = useHover<HTMLElement>();
   const { thumbStyle, markThumb } = useThumbTransition(slug, 'blog');
+  const isLead = variant === 'lead';
+  const isTile = variant === 'tile';
+
+  const chips = tags.map((tag) => (
+    <Chip
+      label={tag}
+      key={tag}
+      className="transition-colors duration-200 group-hover:bg-xblue group-hover:text-white"
+    />
+  ));
+
+  const thumbnail = !!Thumbnail && (
+    <ThumbnailDisplay
+      Thumbnail={Thumbnail}
+      isHover={isHover}
+      withOrnaments
+      loading="lazy"
+      style={thumbStyle}
+      className={cn(
+        'm-0 transition-[scale,rotate] [--thumb-r:20%]',
+        isLead && 'size-35 sm:size-46',
+        variant === 'card' && 'size-14 sm:size-32',
+        isTile && ['size-14 sm:size-21 sm:group-hover:rotate-0', nth % 2 ? 'sm:rotate-4' : 'sm:-rotate-4'],
+      )}
+    />
+  );
 
   return (
     <Link
@@ -37,71 +67,67 @@ export function BlogCard({
         contentType: 'blog',
         slug,
       }}
-      className="group/hit transition-[scale] duration-160 ease-out active:scale-98"
+      className={cn(
+        'group/hit transition-[scale] duration-160 ease-out active:scale-98',
+        isLead && 'mb-3 sm:mb-0 lg:row-span-3',
+        className,
+      )}
       onClick={markThumb}
       aria-label={title}
     >
-      <article
-        className="group relative
-        grid w-full grid-cols-1 gap-y-2
-        rounded-cxl bg-xbg p-5 transition-[scale,background-color,box-shadow] duration-200 ease-out sm:grid sm:min-h-[198px] sm:grid-cols-[auto_1fr] sm:gap-0 sm:p-0 sm:group-hover/hit:scale-99
-        sm:group-hover/hit:bg-xarrow sm:group-hover/hit:shadow-2xs lg:grid-cols-[1fr_auto_1fr]"
-        ref={ref}
-        {...rest}
-      >
-        <div className="absolute top-0 z-10 hidden -translate-y-1/2 flex-row flex-wrap gap-x-2 gap-y-1 sm:left-8 sm:flex sm:-translate-y-2/5 lg:hidden">
-          {tags.map((tag) => (
-            <Chip
-              label={tag}
-              key={tag}
-              className="transition-colors duration-200 group-hover:bg-xblue group-hover:text-white"
-            />
-          ))}
-        </div>
-
-        <header className="contents sm:flex sm:w-full sm:flex-col sm:justify-center sm:gap-3 sm:py-8 sm:pr-12 sm:pl-9">
-          <h1 className="mt-1 text-left font-title text-lg leading-[1.25] font-semibold text-pretty sm:mt-0 sm:text-base sm:leading-[1.2] lg:line-clamp-4 lg:text-xl">
-            {title}
-          </h1>
-          <div className="line-clamp-2 text-sm leading-[1.5] text-xghoststroke sm:line-clamp-4 sm:leading-normal sm:text-inherit lg:hidden">
-            {description}
-          </div>
-          <div className="-order-1 flex flex-row-reverse items-center justify-end gap-2 sm:order-none sm:flex-row sm:justify-start">
-            <time className="block text-xs font-bold sm:font-normal lg:text-sm" dateTime={date}>
-              {date}
-            </time>
-            {tags.map((tag) => (
-              <Chip label={tag} key={tag} className="sm:hidden" />
-            ))}
-          </div>
-        </header>
-
-        {!!Thumbnail && (
-          <div className="relative order-first -mx-5 -mt-5 mb-3 flex justify-center pt-6 before:absolute before:inset-x-0 before:top-0 before:bottom-[66px] before:rounded-t-cxl before:bg-xyellow/25 sm:contents sm:before:hidden">
-            <ThumbnailDisplay
-              Thumbnail={Thumbnail}
-              isHover={isHover}
-              withOrnaments
-              loading="lazy"
-              style={thumbStyle}
-              className="m-0 size-[132px] sm:m-auto sm:size-[198px]"
-            />
-          </div>
-        )}
-
-        <div className="hidden flex-col justify-center gap-3 p-9 pl-14 lg:flex">
-          <div className="line-clamp-4 text-base">{description}</div>
-          <div className="flex flex-row flex-wrap gap-x-2 gap-y-1">
-            {tags.map((tag) => (
-              <Chip
-                label={tag}
-                key={tag}
-                className="transition-colors duration-200 group-hover:bg-xblue group-hover:text-white"
-              />
-            ))}
-          </div>
-        </div>
-      </article>
+      {isLead ? (
+        <article
+          ref={ref}
+          className="group flex h-full flex-col gap-2.5 rounded-[30px] bg-xbg pb-6 transition-[scale,background-color] duration-200 ease-out sm:rounded-cxl sm:group-hover/hit:scale-99 sm:group-hover/hit:bg-xarrow"
+        >
+          {!!thumbnail && (
+            <div className="flex justify-center rounded-t-[inherit] bg-xyellow/25 pt-6.5 pb-5">{thumbnail}</div>
+          )}
+          <header className="grid gap-2 px-5.5 sm:px-7">
+            <div className="flex flex-wrap items-center gap-2">
+              <time className="text-xs font-bold" dateTime={date}>
+                {date}
+              </time>
+              {chips}
+            </div>
+            <h1 className="line-clamp-3 font-title text-lg leading-[1.2] font-semibold text-pretty sm:text-[21px]">
+              {title}
+            </h1>
+            <p className="line-clamp-2 text-sm text-xghoststroke">{description}</p>
+          </header>
+        </article>
+      ) : (
+        <article
+          ref={ref}
+          className={cn(
+            'group grid h-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3.5 rounded-[20px] px-3 py-2.5 transition-[scale,background-color] duration-200 ease-out group-hover/hit:bg-xbg sm:bg-xbg sm:group-hover/hit:scale-99 sm:group-hover/hit:bg-xarrow',
+            isTile
+              ? 'sm:gap-5 sm:rounded-[28px] sm:py-3.5 sm:pr-5 sm:pl-5.5'
+              : 'sm:gap-5.5 sm:rounded-[32px] sm:py-4.5 sm:pr-5.5 sm:pl-6.5',
+          )}
+        >
+          {thumbnail}
+          <header className="grid gap-1.5 sm:gap-2">
+            <h1
+              className={cn(
+                'line-clamp-2 font-title text-sm leading-[1.3] font-semibold text-pretty sm:leading-[1.25]',
+                isTile ? 'sm:text-[15px]' : 'sm:line-clamp-3 sm:text-base',
+              )}
+            >
+              {title}
+            </h1>
+            {!isTile && (
+              <p className="hidden text-[13px] leading-[1.45] text-xghoststroke sm:line-clamp-2">{description}</p>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <time className="font-mono text-xs text-xghoststroke sm:font-main sm:text-xstroke" dateTime={date}>
+                {date}
+              </time>
+              {chips}
+            </div>
+          </header>
+        </article>
+      )}
     </Link>
   );
 }

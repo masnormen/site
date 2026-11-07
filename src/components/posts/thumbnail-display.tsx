@@ -31,12 +31,12 @@ export function ThumbnailDisplay({
       {typeof Thumbnail === 'function' ? (
         <Thumbnail
           isHover={isHover}
-          className="relative z-10 block aspect-square! rounded-cxl border border-xbg group-hover:shadow-lg"
+          className="relative z-10 block aspect-square! rounded-[var(--thumb-r,var(--radius-cxl))] border border-xbg group-hover:shadow-lg"
         />
       ) : (
         <img
           src={Thumbnail}
-          className="relative z-10 block aspect-square! rounded-cxl border border-xbg bg-xghostwhite object-contain object-center group-hover:shadow-lg"
+          className="relative z-10 block aspect-square! rounded-[var(--thumb-r,var(--radius-cxl))] border border-xbg bg-xghostwhite object-contain object-center group-hover:shadow-lg"
           loading={loading}
           alt="Post Thumbnail"
         />

@@ -18,20 +18,20 @@ export function Thumbnail({ isHover, className, ...rest }: ThumbnailProps) {
       )}
       {...rest}
     >
-      <div className="absolute top-1/2 left-[10%] flex w-2/5 translate-x-[calc(-0.7*var(--mouse-x,0))] translate-y-[calc(-1*var(--mouse-y,0))] items-center justify-center">
-        <img width="70%" height="auto" src={Popcat} loading="lazy" alt="" />
+      <div className="absolute top-[45%] left-[4%] flex w-[48%] translate-x-[calc(-0.7*var(--mouse-x,0))] translate-y-[calc(-1*var(--mouse-y,0))] items-center justify-center">
+        <img width="92%" height="auto" src={Popcat} loading="lazy" alt="" />
       </div>
 
-      <div className="absolute top-1/2 left-[45%] flex w-1/2 animate-wiggle items-center justify-center">
-        <img width="70%" height="auto" src={GitLogo} loading="lazy" alt="" />
+      <div className="absolute top-[45%] left-[44%] flex w-[56%] animate-wiggle items-center justify-center">
+        <img width="92%" height="auto" src={GitLogo} loading="lazy" alt="" />
       </div>
 
-      <div className="absolute top-[25%] left-[20%] flex items-center justify-center font-mono text-[5cqw] font-bold">
+      <div className="absolute top-[22%] left-[6%] flex items-center justify-center font-mono text-[6.5cqw] font-bold">
         i can haz 2 accounts?
       </div>
 
       {isHover && (
-        <div className="absolute top-[70%] right-[5%] flex items-center justify-center font-mono text-[5cqw] font-bold whitespace-nowrap">
+        <div className="absolute top-[70%] right-[5%] flex items-center justify-center font-mono text-[5.5cqw] font-bold whitespace-nowrap">
           not rly (read the post) 😉
         </div>
       )}
