@@ -78,13 +78,13 @@ export function BlogCard({
       {isLead ? (
         <article
           ref={ref}
-          className="group flex h-full flex-col gap-2.5 rounded-[30px] bg-xbg pb-6 transition-[scale,background-color] duration-200 ease-out sm:rounded-cxl sm:group-hover/hit:scale-99 sm:group-hover/hit:bg-xarrow"
+          className="group flex h-full flex-col gap-5 rounded-[30px] bg-xbg pb-6 transition-[scale,background-color] duration-200 ease-out sm:gap-6 sm:rounded-cxl sm:pb-7 sm:group-hover/hit:scale-99 sm:group-hover/hit:bg-xarrow"
         >
           {!!thumbnail && (
             <div className="flex justify-center rounded-t-[inherit] bg-xyellow/25 pt-6.5 pb-5">{thumbnail}</div>
           )}
           <header className="grid gap-2 px-5.5 sm:px-7">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="mb-1 flex flex-wrap items-center gap-2">
               <time className="text-xs font-bold" dateTime={date}>
                 {date}
               </time>

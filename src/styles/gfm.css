@@ -213,6 +213,27 @@
   margin: 1em 0;
 }
 
+.markdown-body .mermaid-diagram {
+  overflow-x: auto;
+  text-align: center;
+}
+
+.markdown-body .pele {
+  --pele-bg: var(--color-xghostwhite);
+  --pele-fg: var(--color-xstroke);
+  --pele-fg-on-light: var(--color-xstroke);
+  --pele-muted: var(--color-xghoststroke);
+  --pele-line: var(--color-xstroke);
+  --pele-surface: var(--color-xblank);
+  --pele-surface-alt: var(--color-xbg);
+  --pele-border: var(--color-xstroke);
+  --pele-accent: var(--color-xblue);
+  --pele-critical: var(--color-xred);
+  --pele-font: var(--font-sans);
+  --pele-font-mono: var(--font-mono);
+  --pele-radius: 8px;
+}
+
 .markdown-body hr {
   box-sizing: content-box;
   overflow: hidden;

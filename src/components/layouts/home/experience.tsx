@@ -50,7 +50,7 @@ const WORK: Place[] = [
         <Highlight shape="rect" corner="tr">
           <Stats
             items={[
-              ['600+', 'gov bodies and'],
+              ['600+', 'govt agencies'],
               ['500k+', 'businesses served'],
               ['Rp900T+', 'procured in 2026'],
             ]}
@@ -312,7 +312,7 @@ function Others() {
             <span className="text-sm font-medium">
               {item.role}
               {item.org && (
-                <span className="font-normal text-xghoststroke">
+                <span className="hidden font-normal text-xghoststroke sm:inline">
                   <span aria-hidden="true" className="mx-1.5">
                     ·
                   </span>
@@ -320,7 +320,17 @@ function Others() {
                 </span>
               )}
             </span>
-            <span className="shrink-0 text-[13px] text-xghoststroke tabular-nums">{item.when}</span>
+            <span className="truncate text-[13px] text-xghoststroke tabular-nums sm:shrink-0">
+              {item.org && (
+                <span className="sm:hidden">
+                  {item.org}
+                  <span aria-hidden="true" className="mx-1.5">
+                    ·
+                  </span>
+                </span>
+              )}
+              {item.when}
+            </span>
           </li>
         ))}
       </ul>

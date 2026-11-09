@@ -11,3 +11,4 @@ overrides:
   "@effect/platform-node-shared": 4.0.0
   "@effect/sql-d1": 4.0.0
   "@effect/sql-sqlite-do": 4.0.0
+  "@types/hast": 3.0.5

@@ -195,7 +195,7 @@
     width: 10px;
     height: 10px;
     background-color: var(--color-xghostwhite);
-    border-radius: 20px;
+    border-left: 1px solid var(--color-xarrow);
   }
 
   ::-webkit-scrollbar-thumb {
@@ -203,7 +203,11 @@
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-xyellow);
+    background-color: var(--color-xstroke);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-xblue);
   }
 
   /* Backgrounds */

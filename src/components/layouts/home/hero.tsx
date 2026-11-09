@@ -22,11 +22,11 @@ export function Hero({ children, className }: { children?: React.ReactNode; clas
           <span className="text-center text-lg text-xghoststroke xl:text-xl">Hello, I'm</span>
           <Link
             to="/"
-            className="mt-1 font-serif text-7xl leading-[1] text-xstroke italic transition-colors hover:text-xyellow xl:text-8xl xl:leading-[1.25]"
+            className="mt-1 font-serif text-7xl leading-[1] text-xstroke italic transition-colors hover:text-xyellow xl:text-8xl"
           >
             <h1 className="text-center">Nourman Hajar</h1>
           </Link>
-          <span className="mt-6 max-w-[520px] text-center text-sm sm:text-lg xl:text-xl">
+          <span className="mt-6 max-w-[520px] text-center text-sm sm:text-lg">
             Dedicated <span className="font-semibold text-xblue/90">Software Engineer</span> you can count on. I help
             startups, enterprises, and institutions craft scalable, well-designed products that are a joy to use and
             just as good under the hood.

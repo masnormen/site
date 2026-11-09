@@ -14,10 +14,46 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
+import { fromHtml } from 'hast-util-from-html';
+import { render as renderDiagram } from 'pele';
 import { createTwoslasher } from 'twoslash';
 import ts from 'typescript-6';
 
 type ElementContent = ReturnType<NonNullable<RendererRichOptions['renderMarkdown']>>[number];
+type HastRoot = ReturnType<typeof fromHtml>;
+type HastElement = Extract<HastRoot['children'][number], { type: 'element' }>;
+
+const isMermaidBlock = (node: HastElement) => {
+  const [code] = node.children;
+  return (
+    node.tagName === 'pre' &&
+    code?.type === 'element' &&
+    code.tagName === 'code' &&
+    String(code.properties.className).split(/[ ,]/).includes('language-mermaid')
+  );
+};
+
+/** Renders ```mermaid fences to inline SVG at build time, before Shiki would highlight them as code. */
+const rehypeMermaid = () => (tree: HastRoot) => {
+  let index = 0;
+  const visit = (node: HastRoot | HastElement) => {
+    for (const child of node.children) {
+      if (child.type !== 'element') continue;
+      if (!isMermaidBlock(child)) {
+        visit(child);
+        continue;
+      }
+      const source = (child.children[0] as HastElement).children.map((n) => ('value' in n ? n.value : '')).join('');
+      const { svg } = renderDiagram(source, { idPrefix: `mermaid-${index++}-` });
+      child.tagName = 'figure';
+      child.properties = { className: ['mermaid-diagram'] };
+      child.children = fromHtml(svg, { fragment: true, space: 'svg' }).children.filter(
+        (n): n is HastElement => n.type === 'element',
+      );
+    }
+  };
+  visit(tree);
+};
 
 const renderMarkdown = (markdown: string) => {
   const mdast = fromMarkdown(markdown.replace(/\{@link ([^}]*)\}/g, '$1'), { mdastExtensions: [gfmFromMarkdown()] });
@@ -79,6 +115,7 @@ export function mdx(): Plugin {
   const { transform, ...plugin } = mdxRollup({
     remarkPlugins: [remarkFrontmatter, remarkGfm],
     rehypePlugins: [
+      rehypeMermaid,
       [
         rehypeShiki,
         {
