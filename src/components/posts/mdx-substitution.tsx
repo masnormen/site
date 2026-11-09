@@ -2,6 +2,7 @@ import type React from 'react';
 
 import innerText from 'react-innertext';
 
+import { ImageZoom } from '@/components/ui/image-zoom';
 import { normalizeTitle } from '@/utils/posts';
 
 const Heading = ({ level, ...props }: React.PropsWithChildren<{ level: number }>) => {
@@ -16,4 +17,18 @@ export const MDXSubstitution: Record<string, React.FC> = {
   h4: (props) => <Heading level={4} {...props} />,
   h5: (props) => <Heading level={5} {...props} />,
   h6: (props) => <Heading level={6} {...props} />,
+  figure: (props: React.ComponentProps<'figure'>) =>
+    props.className === 'mermaid-diagram' ? (
+      <ImageZoom
+        className="w-full"
+        backdropClassName="markdown-body"
+        a11yNameButtonZoom="Expand diagram"
+        a11yNameButtonUnzoom="Close diagram"
+        zoomMargin={24}
+      >
+        <figure {...props} />
+      </ImageZoom>
+    ) : (
+      <figure {...props} />
+    ),
 };

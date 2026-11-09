@@ -7,15 +7,15 @@ import { transformerColorizedBrackets } from '@shikijs/colorized-brackets';
 import rehypeShiki from '@shikijs/rehype';
 import { transformerMetaHighlight, transformerMetaWordHighlight, transformerNotationDiff } from '@shikijs/transformers';
 import { createTransformerFactory, rendererRich } from '@shikijs/twoslash';
+import { fromHtml } from 'hast-util-from-html';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { gfmFromMarkdown } from 'mdast-util-gfm';
 import { toHast } from 'mdast-util-to-hast';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { render as renderDiagram } from 'pele';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
-import { fromHtml } from 'hast-util-from-html';
-import { render as renderDiagram } from 'pele';
 import { createTwoslasher } from 'twoslash';
 import ts from 'typescript-6';
 
@@ -33,7 +33,6 @@ const isMermaidBlock = (node: HastElement) => {
   );
 };
 
-/** Renders ```mermaid fences to inline SVG at build time, before Shiki would highlight them as code. */
 const rehypeMermaid = () => (tree: HastRoot) => {
   let index = 0;
   const visit = (node: HastRoot | HastElement) => {
@@ -44,7 +43,7 @@ const rehypeMermaid = () => (tree: HastRoot) => {
         continue;
       }
       const source = (child.children[0] as HastElement).children.map((n) => ('value' in n ? n.value : '')).join('');
-      const { svg } = renderDiagram(source, { idPrefix: `mermaid-${index++}-` });
+      const { svg } = renderDiagram(source, { idPrefix: `mermaid-${index++}-`, fontSize: 24 });
       child.tagName = 'figure';
       child.properties = { className: ['mermaid-diagram'] };
       child.children = fromHtml(svg, { fragment: true, space: 'svg' }).children.filter(

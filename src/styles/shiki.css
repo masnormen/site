@@ -68,7 +68,7 @@ pre.shiki > code {
 .twoslash .twoslash-popup-container {
   position: absolute;
   opacity: 0;
-  display: inline-flex;
+  display: none;
   flex-direction: column;
   transform: translateY(2em);
   background: var(--twoslash-popup-bg);
@@ -82,7 +82,6 @@ pre.shiki > code {
   text-align: left;
   box-shadow: var(--twoslash-popup-shadow);
   max-width: 80vw;
-  /* display: block; */
   width: max-content;
   min-width: 100%;
 }
@@ -98,6 +97,7 @@ pre.shiki > code {
 .twoslash .twoslash-error-hover .twoslash-popup-container:hover,
 .twoslash .twoslash-query-presisted .twoslash-popup-container,
 .twoslash .twoslash-query-line .twoslash-popup-container {
+  display: inline-flex;
   opacity: 1;
   pointer-events: auto;
   transition-delay: 200ms;
