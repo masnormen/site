@@ -7,6 +7,7 @@ tags:
   - ai
 ---
 
+import { DesignPicker } from './design-picker';
 import { RetentionTrace } from './retention-trace';
 
 export * from './thumbnail';
@@ -119,6 +120,10 @@ I could ask the agent:
 There are a few decisions here before writing code. CSV files fit in object storage, so R2 is a reasonable choice. Downloads can go through the existing API, where the app already checks who owns a report. R2 has lifecycle rules for cleanup, so we don't need to add a scheduled job for that.
 
 Those are the decisions I'd want to discuss with the agent. Once we agree, it can make the app and infra changes together.
+
+Try your own answers to the same three questions:
+
+<DesignPicker />
 
 ## Define the storage and connect it to the API
 
