@@ -7,135 +7,79 @@ tags:
   - ai
 ---
 
-import { DesignPicker } from './design-picker';
-import { RetentionTrace } from './retention-trace';
+import { AgentChat } from './widgets/agent-chat';
+import { ChangeSim } from './widgets/change-sim';
+import { FeatureDiff } from './widgets/feature-diff';
+import { TodoApp } from './widgets/todo-app';
 
 export * from './thumbnail';
 
-I used to think of Cloudflare as mainly DNS, a CDN, and a firewall in front of my server. But it can run most of what a fullstack app needs, from the API to file storage and staff login.
+When I ask an AI agent to add a feature, I want it to also think about how the feature will run:
 
-I use [Alchemy](https://alchemy.run) to define the infra in TypeScript files, in the same repo as the apps. This is called infrastructure as code (IaC). Since it's code, my AI agent can read it and help me make changes. I use it for this blog too.
+- Does it need somewhere to store files?
+- Should a slow task happen in the request, or in a queue?
+- Can an existing resource do the job?
 
-# The Cloudflare Stack
+The app code can't answer all of that. If my infra only lives in the Cloudflare dashboard, I have to explain it to the agent every time, and keep that explanation correct. If I don't, the agent might write good code for a resource that doesn't exist, or add a service I already have.
 
-I'm building a simple shop management app called [Moneki](https://moneki.normatif.app). Most of it runs on Cloudflare, with a Postgres database on [Neon](https://neon.tech).
+So I write my infra in TypeScript with [Alchemy](https://alchemy.run), in the same repo as my apps. This is called infrastructure as code (IaC). Since it's just code, the agent can read it and change it too. It can see which bucket a Worker uses, when its files get deleted, and if a hostname is behind Access. Now I can ask for a feature and get a plan for both the app code and the resources it needs. I really like that. Let me show you with a small example.
 
-Here's what Moneki uses:
+# Case study: CSV export in a todo app
 
-| Use case                      | Cloudflare product                      |
-| ----------------------------- | --------------------------------------- |
-| Domain hosting and SSL        | DNS                                     |
-| Hostnames and routing         | DNS and Worker routes                   |
-| Node.js Backend Runtime       | Workers                                 |
-| TanStack Start Frontend       | Workers, with static assets             |
-| DB Connection Pooling         | Hyperdrive                              |
-| Object storage                | R2, w/ lifecycle rules and object locks |
-| Cron/Scheduled jobs           | Cron Triggers                           |
-| DDoS protection/Rate limiting | Rate Limiting                           |
-| Captcha/Bot protection        | Turnstile                               |
-| Internal tools access         | Access                                  |
-| Feature flags                 | Flagship (beta)                         |
-| Logging & monitoring          | Workers Logs                            |
+Let's say I have a simple todo app that runs on a Cloudflare Worker. It already has an Export CSV button. When you press it, the app builds a CSV file of your todos and downloads it right away:
 
-The setup looks like this:
+<TodoApp />
 
-```mermaid
-flowchart LR
-  customer([Customer]):::person
-  staff([Staff]):::person
+Every time you press it, the server builds the CSV from the database again, and never saves it. That's OK for a small list. But I want to keep each export for a week, so users can download the same file again later.
 
-  subgraph cloudflare [Cloudflare]
-    subgraph entry [Entry]
-      access{{Access}}:::guard
-      cron[Cron Triggers]:::config
-    end
-    subgraph workers [Workers]
-      web[web FE]:::worker
-      internal[internal FE]:::worker
-      api[BE]:::worker
-    end
-    subgraph services [Services]
-      turnstile{{Turnstile}}:::guard
-      ratelimit{{Rate Limiting}}:::guard
-      flags[Flagship]:::config
-    end
-    subgraph storage [Storage]
-      hyperdrive[Hyperdrive]:::data
-      files[(R2 files)]:::store
-      backups[(R2 backups)]:::store
-    end
-  end
+The app code alone can't do that, because the file has to live somewhere. So I also need some infra: a private place to store the files, and a rule that deletes them after a week.
 
-  neon[(Neon Postgres)]:::outside
+## Asking Claude what to add
 
-  customer --> web
-  customer -->|/api| api
-  staff --> access
-  access --> internal
-  access -->|internal api| api
-  cron --> api
-  web --> flags
-  api --> flags
-  api --> turnstile
-  api --> ratelimit
-  api --> hyperdrive
-  api --> files
-  api --> backups
-  hyperdrive --> neon
+I don't let the agent write code right away. First I ask it what to add. Press Send:
 
-  classDef person fill:#ffffff,stroke:#1d1d1d,color:#1d1d1d
-  classDef worker fill:#f6821f,stroke:#1d1d1d,color:#ffffff
-  classDef guard fill:#c9f0d1,stroke:#2f8a43,color:#1d1d1d
-  classDef config fill:#ffd6ec,stroke:#c2408a,color:#1d1d1d
-  classDef data fill:#fff1c2,stroke:#b38600,color:#1d1d1d
-  classDef store fill:#d4f1fc,stroke:#1f7ea8,color:#1d1d1d
-  classDef outside fill:#ececec,stroke:#696969,color:#1d1d1d,stroke-dasharray:5 4
-  style cloudflare fill:#fff4ea,stroke:#f6821f
-  style entry fill:#ffffff,stroke:#f3c9a3
-  style workers fill:#ffffff,stroke:#f3c9a3
-  style services fill:#ffffff,stroke:#f3c9a3
-  style storage fill:#ffffff,stroke:#f3c9a3
+<AgentChat />
+
+Claude can read the infra in the repo, so its answer covers both sides: which resource to add, how to connect it, and which files to change. It also sees what's already there, so it doesn't add a new Worker or touch the database.
+
+## Watching Claude make the change
+
+When I agree with the plan, Claude makes the change. It writes the app code first, then the infra, then runs the plan. Step through it:
+
+<ChangeSim />
+
+The terminal output above is simplified. Claude stops before deploying, and that's on purpose. The repo's agent instructions say that I'm the one who deploys, so I don't have to say it for every feature.
+
+Before I press Deploy, I check two things. First, the plan shows what will change in Cloudflare. For this feature, I expect a new bucket with its lifecycle rule, and an update to the API Worker. The plan shouldn't replace the database or change another app's domain. You can run it from the `infra/` package, where Alchemy is installed:
+
+```sh
+pnpm exec alchemy plan --stage staging --detailed
 ```
 
-The database is on Neon. Hyperdrive keeps a pool of open connections to it, so requests don't have to open a new one each time. Worker placement runs the API Worker in a region close to Neon. Everything else is in one Cloudflare account.
+Second, the code diff. The plan can't tell me if the download route checks who owns the export, so I read the code for that.
 
-# Give the agent the other half of the app
+## How the code works
 
-When I ask an agent to add a feature, I want it to consider how that feature will run. Does it need somewhere to store files? Should a slow task happen in the request, or in a queue? Can an existing resource do the job?
+Let's look closer at the files Claude changed. The app lists what it needs from Cloudflare in its own `Env` type. `R2Bucket` is from the Cloudflare types made by [`wrangler types`](https://developers.cloudflare.com/workers/languages/typescript/):
 
-The app code only answers part of that. If the rest lives in dashboard settings, I have to describe it myself, and keep that description up to date. The agent might write a perfectly reasonable implementation around a resource that doesn't exist, or add a service I already have.
+```ts title="src/env.ts"
+// @types: @cloudflare/workers-types
+export type Env = {
+  EXPORTS: R2Bucket;
+};
+```
 
-With the infra in the repo, it can follow the connections: this Worker uses that bucket, these files expire, this hostname goes through Access. It has more of the information it needs to propose a design that fits the app.
-
-That's what I like about using IaC with an agent. I can ask about a feature and get a proposal that includes both the application code and the resources it needs.
-
-# A small example: keep a CSV export for later
-
-Imagine an app that already generates CSV reports. Right now, users have to generate the report again every time they want to download it. I'd like to keep each export for a week.
-
-I could ask the agent:
-
-> Let users download a previously generated CSV report. Keep the files private and clean them up after a week. Read the existing app and infra first, then propose the smallest change. Use the app's existing login and ownership checks.
-
-There are a few decisions here before writing code. CSV files fit in object storage, so R2 is a reasonable choice. Downloads can go through the existing API, where the app already checks who owns a report. R2 has lifecycle rules for cleanup, so we don't need to add a scheduled job for that.
-
-Those are the decisions I'd want to discuss with the agent. Once we agree, it can make the app and infra changes together.
-
-Try your own answers to the same three questions:
-
-<DesignPicker />
-
-## Define the storage and connect it to the API
-
-Here's what a small Alchemy 2 stack could look like. It points at an existing API entry file and gives that Worker an R2 bucket:
+Next, a small Alchemy 2 stack takes the existing API entry file and gives that Worker an R2 bucket:
 
 ```ts title="infra/alchemy.run.ts"
+// @types: @cloudflare/workers-types
 // @filename: infra/alchemy.run.ts
+// ---cut---
 import * as Alchemy from 'alchemy';
 import * as Cloudflare from 'alchemy/Cloudflare';
 import * as Effect from 'effect/Effect';
 
-const exports = Cloudflare.R2.Bucket('exports', {
+const exportsStorage = Cloudflare.R2.Bucket('exports-storage', {
   lifecycleRules: [
     {
       id: 'delete-old-exports',
@@ -146,72 +90,40 @@ const exports = Cloudflare.R2.Bucket('exports', {
   ],
 });
 
-export const api = Cloudflare.Worker('api', {
+export const beTodo = Cloudflare.Worker('be-todo', {
   main: '../src/api.ts',
-  env: { EXPORTS: exports },
+  env: { EXPORTS: exportsStorage },
 });
-
-export type ApiEnv = Cloudflare.InferEnv<typeof api>;
 
 export default Alchemy.Stack(
   'reports',
   { providers: Cloudflare.providers(), state: Cloudflare.state() },
   Effect.gen(function* () {
-    const worker = yield* api;
+    const worker = yield* beTodo;
     return { url: worker.url };
   }),
 );
 ```
 
-The `exports` resource is passed straight into `env`. Alchemy creates the bucket and connects it to the Worker as `EXPORTS`; there's no bucket name or storage API key to copy into the app. The bucket stays private by default. This is Alchemy's [resource binding](https://alchemy.run/cloudflare/data/r2/) model.
+The `exportsStorage` bucket is passed directly into the Worker's `env`. Alchemy creates the bucket and connects it to the Worker as `EXPORTS`. So I don't need to copy a bucket name or an API key into the app. The bucket is also private by default. Alchemy calls this a [resource binding](https://alchemy.run/cloudflare/data/r2/).
 
-The lifecycle rule makes files eligible for deletion after seven days. Cleanup is asynchronous, so this isn't an exact expiry time for a download link. If the feature needs a strict cutoff, the download handler should check the report's expiry too. [Cloudflare documents the cleanup timing here](https://developers.cloudflare.com/r2/buckets/object-lifecycles/).
+The lifecycle rule lets R2 delete files after seven days. But R2 does the cleanup [on its own schedule](https://developers.cloudflare.com/r2/buckets/object-lifecycles/), so the file might stay a bit longer. If the download must stop at exactly seven days, the app has to check the date too.
 
-> Alchemy 2 uses [Effect](https://effect.website). For this example, read `yield* api` as registering the Worker with the stack and getting a reference to its outputs. Alchemy resolves the connected resources when it plans and deploys the stack.
+> Alchemy 2 uses [Effect](https://effect.website). For this example, you can read `yield* beTodo` as "add the Worker to the stack and give me its outputs". Alchemy connects everything when it plans and deploys the stack.
 
-## Use the same connection in the app
-
-`ApiEnv` is derived from the Worker's bindings. The app can import that type and use `env.EXPORTS` as a normal R2 client. The runtime code can stay plain `async` TypeScript; Alchemy [supports that alongside Effect handlers](https://alchemy.run/cloudflare/compute/workers/#async-workers).
-
-For example, the existing report-generation handler could call this function after creating the CSV:
+Last, the app code uses the bucket. It imports its own `Env` and uses `env.EXPORTS` like a normal R2 client. It doesn't import anything from `infra/`. The app code can stay as normal `async` TypeScript, because Alchemy [supports that as well as Effect](https://alchemy.run/cloudflare/compute/workers/#async-workers). The existing export handler calls this function after it makes the CSV:
 
 ```ts title="src/exports.ts"
-// @filename: infra/alchemy.run.ts
-import * as Alchemy from 'alchemy';
-import * as Cloudflare from 'alchemy/Cloudflare';
-import * as Effect from 'effect/Effect';
-
-const exports = Cloudflare.R2.Bucket('exports', {
-  lifecycleRules: [
-    {
-      id: 'delete-old-exports',
-      deleteObjectsTransition: {
-        condition: { type: 'Age', maxAge: 7 * 24 * 60 * 60 },
-      },
-    },
-  ],
-});
-
-export const api = Cloudflare.Worker('api', {
-  main: '../src/api.ts',
-  env: { EXPORTS: exports },
-});
-
-export type ApiEnv = Cloudflare.InferEnv<typeof api>;
-
-export default Alchemy.Stack(
-  'reports',
-  { providers: Cloudflare.providers(), state: Cloudflare.state() },
-  Effect.gen(function* () {
-    const worker = yield* api;
-    return { url: worker.url };
-  }),
-);
+// @types: @cloudflare/workers-types
+// @filename: src/env.ts
+export type Env = {
+  EXPORTS: R2Bucket;
+};
 // @filename: src/exports.ts
 // ---cut---
-import type { ApiEnv } from '../infra/alchemy.run';
+import type { Env } from './env';
 
-export async function saveExport(env: ApiEnv, csv: string) {
+export async function saveExport(env: Env, csv: string) {
   const key = `${crypto.randomUUID()}.csv`;
 
   await env.EXPORTS.put(key, csv, {
@@ -222,47 +134,49 @@ export async function saveExport(env: ApiEnv, csv: string) {
 }
 ```
 
-The app saves the returned key with the report and its owner. Later, the existing download route checks ownership, reads the object with `env.EXPORTS.get(key)`, and returns its body. It should handle a missing object too, since old exports get cleaned up. A private bucket controls direct access to storage; the API still decides which user can download each report.
+The app saves the returned key together with the export and its owner. Later, the existing download route checks the owner, reads the file with `env.EXPORTS.get(key)`, and returns it. It should also handle a missing file, because old exports get deleted. The private bucket stops people from reading the storage directly, but the API still decides who can download each export.
 
-Now the agent can follow the feature all the way through: the app writes to `env.EXPORTS`, the stack connects `EXPORTS` to a particular bucket, and that bucket has a cleanup rule. If I ask to keep exports for a month, it can find the retention rule and update any expiry check or wording in the app in the same change.
+## Why Alchemy
 
-Try changing the retention below, then move the infra out of the repo:
+IaC doesn't have to be TypeScript to help an agent, and Terraform or other tools can also put the infra in the repo. I just like Alchemy because it's how I already write apps. Resources are TypeScript values, so connecting a bucket to a Worker looks like normal code.
 
-<RetentionTrace />
+## Changing it later
 
-# Why I use Alchemy for this
+A few weeks later, I might want to keep exports for a month. Or I might want the download to stop at exactly seven days. Because the agent can see that the app writes to `env.EXPORTS`, and that the stack connects it to a bucket with a cleanup rule, it can change the rule and the app's date check or text in one change.
 
-IaC doesn't have to be TypeScript to be useful to an agent. Terraform or another tool can also make infrastructure visible in the repo. I like Alchemy because it fits how I already write apps.
+That only works when the infra is in the repo. If the bucket only lives in the dashboard, the agent can only change the app part, and I have to update the rule by hand. Pick a request, then switch where the infra lives:
 
-Resources are TypeScript values, so connecting them looks like ordinary code. The same language also lets me share config between the app and the stack. In the example, `ApiEnv` comes from the actual bindings, so I don't have to maintain a separate list of storage bindings by hand.
+<FeatureDiff />
 
-It also means the first useful stack can be small. This blog only needs a Worker, static assets, and a domain. I can add a resource when a feature needs it, without starting with the whole Cloudflare stack above.
+# Beyond one bucket
 
-# Review the design, then the plan
+The todo example only needs one bucket, and your first stack can be pretty small too. This blog only needs a Worker, static assets, and a domain. I add a new resource only when a feature needs it.
 
-After the agent writes the change, I ask it to run a [plan](https://alchemy.run/cli/plan/):
+The same idea works for the rest of Cloudflare too. I used to think of Cloudflare as mainly DNS, a CDN, and a firewall in front of my server. But it can run most of what a fullstack app needs. Here is what I use. All of it is in the stack, so the agent can see it too:
 
-```sh
-pnpm exec alchemy plan --stage staging --detailed
-```
+| Used for                    | Cloudflare product |
+| --------------------------- | ------------------ |
+| Backend and frontend        | Workers            |
+| Database connection pooling | Hyperdrive         |
+| File storage                | R2                 |
+| Scheduled jobs              | Cron Triggers      |
+| Staff-only pages            | Access             |
+| Rate limiting               | Rate Limiting      |
 
-Run that from the `infra/` package where Alchemy is installed. For the CSV feature in an existing stack, I'd expect a new bucket with its lifecycle rule and an update to the API Worker. The plan shouldn't replace the database or change another app's domain.
-
-I read the code diff too. A plan can show that a bucket will be created, but it can't tell me whether the download route checks the right user's ownership. I want both parts of the change to make sense before deploying.
-
-This gives the agent a useful way to check its own work: propose a design, edit the app and infra, run the relevant tests and plan, then explain the result. I keep deployment as a separate decision. The repo's agent instructions can make that workflow explicit, so I don't have to repeat it for each feature.
+I'm using this in a real project too. [Moneki](https://moneki.normatif.app) is a simple shop management app I'm building. Most of it runs on Cloudflare, with a Postgres database on [Neon](https://neon.tech), and all of its infra is in the same repo as the apps.
 
 # Limits
 
-- Alchemy 2 is still in beta. This site is on `alchemy` 2.0.0-beta.80 and Moneki on 2.0.0-beta.84, both with Effect 4. The APIs will change.
-- Effect takes some time to learn, especially if you haven't used `yield*`, `Effect.fn`, or `Config` before.
-- A few things still need manual setup. For Moneki, I configured the Google login for Access, the staff rule group, and the R2 API tokens in the dashboard. The stack refers to them.
-- Bindings, which connect a Worker to its resources, are defined twice: in `wrangler.jsonc` for local development with `wrangler dev`, and in the stack for deployments.
+- Alchemy 2 is still in beta. The APIs might change a lot for now. But often for the better.
+- Effect takes some time to learn, especially if you never used `yield*`, `Effect.fn`, or `Config` before.
+- I have to write the bindings (the connections from a Worker to its resources) twice: in `wrangler.jsonc` for local development with `wrangler dev`, and in the stack for deploys.
+- The agent can still suggest a bad design. So I check the design before any code is written.
+- If I change a setting by hand in the dashboard, the agent can't see it until I put it back in the stack.
 
 # Start with one feature
 
-You don't need a stack as large as Moneki's to get something out of this. Pick a small feature that touches infrastructure: saving a file, scheduling a task, or putting an internal page behind Access.
+You don't need a big stack to try this. Pick a small feature that needs some infra, like saving a file, running a scheduled task, or putting an internal page behind Access. Then:
 
-Give the agent the app code, the infra code, and a clear description of what users should be able to do. Ask it to explain the design before implementing it. Then review the app change and the infrastructure plan together.
-
-That's where keeping them in one repo starts to pay off. The agent can help with the whole feature, and you can see how the pieces fit before putting it in front of users.
+1. Give the agent the app code, the infra code, and a clear description of what users should be able to do.
+2. Ask it to explain the design before writing the code.
+3. Review the app change and the infra plan together.

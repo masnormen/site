@@ -19,6 +19,8 @@ import remarkGfm from 'remark-gfm';
 import { createTwoslasher } from 'twoslash';
 import ts from 'typescript-6';
 
+import { codeTheme } from '../src/constants/code-theme.ts';
+
 type ElementContent = ReturnType<NonNullable<RendererRichOptions['renderMarkdown']>>[number];
 type HastRoot = ReturnType<typeof fromHtml>;
 type HastElement = Extract<HastRoot['children'][number], { type: 'element' }>;
@@ -120,7 +122,7 @@ export function mdx(): Plugin {
         {
           defaultLanguage: 'plaintext',
           inline: 'tailing-curly-colon',
-          theme: 'ayu-mirage',
+          theme: codeTheme,
           transformers: [
             createTransformerFactory(
               createTwoslasher({
