@@ -24,6 +24,9 @@ The app code can't answer all of that. If my infra only lives in the Cloudflare 
 
 So I write my infra in TypeScript with [Alchemy](https://alchemy.run), in the same repo as my apps. This is called infrastructure as code (IaC). Since it's just code, the agent can read it and change it too. It can see which bucket a Worker uses, when its files get deleted, and if a hostname is behind Access. Now I can ask for a feature and get a plan for both the app code and the resources it needs. I really like that. Let me show you with a small example.
 
+> [!NOTE]
+> Alchemy isn't only for Cloudflare. It also has providers for AWS, GCP, Kubernetes, Fly, Hetzner, Neon, and more. This post uses Cloudflare because that's where my apps run.
+
 # Case study: CSV export in a todo app
 
 Let's say I have a simple todo app that runs on a Cloudflare Worker. It already has an Export CSV button. When you press it, the app builds a CSV file of your todos and downloads it right away:

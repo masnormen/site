@@ -21,6 +21,43 @@ import ts from 'typescript-6';
 
 import { codeTheme } from '../src/constants/code-theme.ts';
 
+const ALERT_TITLES = { NOTE: 'Note', TIP: 'Tip', IMPORTANT: 'Important', WARNING: 'Warning', CAUTION: 'Caution' };
+
+type MdastNode = {
+  type: string;
+  value?: string;
+  children?: MdastNode[];
+  data?: { hName?: string; hProperties?: Record<string, unknown> };
+};
+
+const remarkGithubAlerts = () => (tree: MdastNode) => {
+  const visit = (node: MdastNode) => {
+    node.children?.forEach(visit);
+    if (node.type !== 'blockquote' || !node.children) return;
+
+    const [paragraph] = node.children;
+    const [text] = paragraph?.type === 'paragraph' ? (paragraph.children ?? []) : [];
+    const match = text?.type === 'text' ? /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/.exec(text.value ?? '') : null;
+    if (!paragraph?.children || !text || !match) return;
+
+    const kind = match[1] as keyof typeof ALERT_TITLES;
+    text.value = text.value?.slice(match[0].length);
+    if (!text.value) paragraph.children.shift();
+    if (paragraph.children.length === 0) node.children.shift();
+
+    node.data = {
+      hName: 'div',
+      hProperties: { className: ['markdown-alert', `markdown-alert-${kind.toLowerCase()}`] },
+    };
+    node.children.unshift({
+      type: 'paragraph',
+      data: { hProperties: { className: ['markdown-alert-title'] } },
+      children: [{ type: 'text', value: ALERT_TITLES[kind] }],
+    });
+  };
+  visit(tree);
+};
+
 type ElementContent = ReturnType<NonNullable<RendererRichOptions['renderMarkdown']>>[number];
 type HastRoot = ReturnType<typeof fromHtml>;
 type HastElement = Extract<HastRoot['children'][number], { type: 'element' }>;
@@ -114,7 +151,7 @@ const transformCodeBackgroundVar = (): ShikiTransformer => ({
 
 export function mdx(): Plugin {
   const { transform, ...plugin } = mdxRollup({
-    remarkPlugins: [remarkFrontmatter, remarkGfm],
+    remarkPlugins: [remarkFrontmatter, remarkGfm, remarkGithubAlerts],
     rehypePlugins: [
       rehypeMermaid,
       [
