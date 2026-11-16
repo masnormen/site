@@ -13,15 +13,16 @@ yarn.lock
 .nitro
 .tanstack
 
-/dist/
-/build/
+dist/
+build/
 /api/
 /server/build
-/public/build
+public/build
 .vinxi
 
 .env.local
 .env.*.local
 .alchemy
 .wrangler
+.turbo
 .env.production

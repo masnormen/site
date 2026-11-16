@@ -70,6 +70,6 @@
   "editor.insertSpaces": true,
   "editor.detectIndentation": false,
 
-  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.path": "apps/main/node_modules/typescript/lib",
   "js/ts.enablePromptUseWorkspaceTsdk": true
 }

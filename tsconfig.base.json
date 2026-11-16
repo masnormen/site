@@ -21,13 +21,6 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
-    "lib": ["ESNext", "dom", "dom.iterable"],
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "exclude": ["node_modules", "dist", ".tanstack", ".output", ".nitro"],
-  "mdx": {
-    "checkMdx": true
+    "lib": ["ESNext", "dom", "dom.iterable"]
   }
 }

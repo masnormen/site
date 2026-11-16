@@ -31,14 +31,14 @@
     ]
   },
   "sortTailwindcss": {
-    "stylesheet": "./src/styles/app.css",
+    "stylesheet": "./apps/main/src/styles/app.css",
     "attributes": ["class", "className"],
     "functions": ["clsx", "cn"],
     "preserveWhitespace": true
   },
   "overrides": [
     {
-      "files": ["src/contents/**/*.md", "src/contents/**/*.mdx"],
+      "files": ["apps/main/src/contents/**/*.md", "apps/main/src/contents/**/*.mdx"],
       "options": { "embeddedLanguageFormatting": "off" }
     }
   ],
