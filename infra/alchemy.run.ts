@@ -1,5 +1,5 @@
+import * as Cloudflare from '@alchemy.run/cloudflare';
 import * as Alchemy from 'alchemy';
-import * as Cloudflare from 'alchemy/Cloudflare';
 import * as Command from 'alchemy/Command';
 import * as Config from 'effect/Config';
 import * as Effect from 'effect/Effect';
@@ -11,7 +11,7 @@ const BUILD_ENV_KEYS = ['VITE_APP_ENV', 'VITE_GA_ID', 'VITE_GTM_ID', 'VITE_SENTR
 
 export default Alchemy.Stack(
   'site',
-  { providers: Cloudflare.providers(), state: Cloudflare.state() },
+  { providers: Cloudflare.providers(), state: Cloudflare.state({ workerName: 'site-alchemy-state-store' }) },
   Effect.gen(function* () {
     const { stage } = yield* Alchemy.Stack;
 

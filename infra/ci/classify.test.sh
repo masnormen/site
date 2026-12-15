@@ -7,7 +7,7 @@ trap 'rm -f "$log"' EXIT
 
 check() {
   local name=$1 expected=$2
-  sed 's/^/[16:52:18.636] INFO (#1): /' > "$log"
+  sed 's/^/[16:52:18.636] INFO: /' > "$log"
   local actual
   actual=$(./classify.sh "$log")
   if [ "$actual" = "$expected" ]; then echo "ok   $name -> $actual"; else echo "FAIL $name -> $actual (want $expected)"; failed=1; fi

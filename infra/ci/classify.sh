@@ -3,7 +3,7 @@
 # app: the build changed (its env includes the commit SHA), or only the site Worker's code or assets hash. Anything else is infra.
 set -euo pipefail
 
-sed -E 's/^\[[0-9:.]+\] [A-Z]+ \(#[0-9]+\): //' "$1" | awk '
+sed -E 's/^\[[0-9:.]+\] [A-Z]+( \(#[0-9]+\))?: //' "$1" | awk '
   /^\[[^ ]+\] [a-z]+$/ {
     name = substr($1, 2, length($1) - 2); action = $2
     if (name ~ /\//) { if (action != "noop") infra = 1; next }

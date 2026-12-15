@@ -53,7 +53,7 @@ jobs:
         # The detailed plan prints account and zone ids; keep it out of the job log.
         run: |
           pnpm exec alchemy plan --stage prod --detailed --no-input > plan.log 2>&1 || { tail -5 plan.log; exit 1; }
-          sed -E 's/^\[[0-9:.]+\] [A-Z]+ \(#[0-9]+\): //' plan.log | grep -E '^(Plan:|\[[^ ]+\] [a-z]+$)'
+          sed -E 's/^\[[0-9:.]+\] [A-Z]+( \(#[0-9]+\))?: //' plan.log | grep -E '^(Plan:|\[[^ ]+\] [a-z]+$)'
           kind=$(ci/classify.sh plan.log)
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
           echo "Plan is: $kind"
@@ -63,7 +63,7 @@ jobs:
             echo "<details><summary>Detailed plan</summary>"
             echo
             echo '```diff'
-            sed -E 's/^\[[0-9:.]+\] [A-Z]+ \(#[0-9]+\): //' plan.log \
+            sed -E 's/^\[[0-9:.]+\] [A-Z]+( \(#[0-9]+\))?: //' plan.log \
               | sed -E 's/^([[:space:]+-]*(accountId|zoneId):).*/\1 <hidden>/' \
               | sed -E \
                 -e 's/^(\[[^ ]+\] update)$/@@ \1 @@/' \
