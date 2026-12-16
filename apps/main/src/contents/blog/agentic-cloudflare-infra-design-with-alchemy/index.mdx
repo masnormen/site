@@ -79,7 +79,7 @@ Next, a small Alchemy 2 stack takes the existing API entry file and gives that W
 // @filename: infra/alchemy.run.ts
 // ---cut---
 import * as Alchemy from 'alchemy';
-import * as Cloudflare from 'alchemy/Cloudflare';
+import * as Cloudflare from '@alchemy.run/cloudflare';
 import * as Effect from 'effect/Effect';
 
 const exportsStorage = Cloudflare.R2.Bucket('exports-storage', {
